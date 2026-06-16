@@ -1,15 +1,18 @@
 import Tarefa from './Tarefa';
 
-function ListaDeTarefas() {
-  // Dados falsos apenas para testar o visual
-  const tarefasMock = [
-    { id: 1, texto: "Estudar React", concluida: false },
-    { id: 2, texto: "Configurar o Tailwind CSS", concluida: true }
-  ];
+function ListaDeTarefas(props) {
+  
+  if (props.tarefas === undefined || props.tarefas.length === 0) {
+    return (
+      <p className="text-center text-slate-500 mt-6">
+        Nenhuma tarefa por aqui. Adicione uma nova tarefa!
+      </p>
+    );
+  }
 
   return (
     <ul className="space-y-3">
-      {tarefasMock.map(tarefa => (
+      {props.tarefas.map(tarefa => (
         <Tarefa key={tarefa.id} tarefa={tarefa} />
       ))}
     </ul>

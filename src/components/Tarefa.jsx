@@ -1,7 +1,13 @@
+import { useContext } from 'react';
+import { TarefasContext } from '../context/TarefasContext.jsx';
+
 function Tarefa({ tarefa }) {
+
+  const { alternarStatus } = useContext(TarefasContext);
+
   return (
     <li className={`flex items-center gap-3 p-3 rounded-lg border ${tarefa.concluida ? 'bg-slate-50 border-slate-200' : 'bg-white border-slate-200 shadow-sm'}`}>
-      <input 
+      <input onChange={() => alternarStatus(tarefa.id)}
         type="checkbox" 
         checked={tarefa.concluida}
         readOnly
