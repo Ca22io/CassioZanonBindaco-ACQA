@@ -43,7 +43,7 @@ Desenvolver uma aplicação simples de gerenciamento de tarefas com uma interfac
 Primeiro, faça o clone do projeto para sua máquina:
 
 ```bash
-git clone <URL_DO_REPOSITORIO>
+git clone https://github.com/Ca22io/CassioZanonBindaco-ACQA
 cd CassioZanonBindaco-ACQA
 ```
 
