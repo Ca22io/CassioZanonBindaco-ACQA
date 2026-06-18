@@ -38,11 +38,22 @@ Desenvolver uma aplicação simples de gerenciamento de tarefas com uma interfac
 
 ## ⚙️ Como rodar o projeto
 
-Você deve iniciar o backend e o frontend em terminais separados.
+### 0. Clonar o repositório
 
-### 1. Backend
+Primeiro, faça o clone do projeto para sua máquina:
 
-Entre na pasta da API e instale as dependências:
+```bash
+git clone <URL_DO_REPOSITORIO>
+cd CassioZanonBindaco-ACQA
+```
+
+### 1. Abrir dois terminais na raiz
+
+⚠️ ***Abra dois terminais dentro da pasta raiz do repositório. Em um deles você vai iniciar a API e, no outro, o frontend.***
+
+### 2. Backend
+
+No primeiro terminal, entre na pasta da API e instale as dependências:
 
 ```bash
 cd api-tarefas
@@ -57,9 +68,9 @@ npm run dev
 
 O backend roda na porta `3001`.
 
-### 2. Frontend
+### 3. Frontend
 
-Em outro terminal, entre na pasta do frontend e instale as dependências:
+No segundo terminal, entre na pasta do frontend e instale as dependências:
 
 ```bash
 cd gerenciador-tarefas
