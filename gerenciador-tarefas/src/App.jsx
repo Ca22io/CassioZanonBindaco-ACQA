@@ -9,8 +9,8 @@ function App() {
   const [filtro, setFiltro] = useState('todas');
 
   const tarefasFiltradas = tarefas.filter((tarefa) => {
-    if (filtro === 'pendentes') return !tarefa.concluida;
-    if (filtro === 'concluidas') return tarefa.concluida;
+    if (filtro === 'pendentes') return !tarefa.done;
+    if (filtro === 'concluidas') return tarefa.done;
     return true;
   });
 

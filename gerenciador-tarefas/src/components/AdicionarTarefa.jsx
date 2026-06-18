@@ -15,7 +15,6 @@ function AdicionarTarefa() {
     // Valida se o nome da tarefa não está vazio
     if (nome.trim() === '') return;
 
-    // Adiciona a tarefa usando a função do contexto
     adicionarTarefa(nome);
 
     setNome('');

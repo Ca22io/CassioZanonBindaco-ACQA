@@ -1,47 +1,86 @@
 import { createContext, useState, useEffect } from 'react';
 
-// 1. Criação do Contexto
 export const TarefasContext = createContext();
 
-// 2. Criação do Provider
 export function TarefasProvider({ children }) {
+  const [tarefas, setTarefas] = useState([]);
   
-  // Inicializa o estado. A função tenta buscar do localStorage primeiro.
-  // Se não tiver nada, inicia com um array vazio [].
-  const [tarefas, setTarefas] = useState(() => {
-    const tarefasSalvas = localStorage.getItem('minhas-tarefas');
-    return tarefasSalvas ? JSON.parse(tarefasSalvas) : [];
-  });
+  // URL base da sua API Node.js
+  const API_URL = 'http://localhost:3001/tasks';
 
-  // Toda vez que a variável "tarefas" sofrer qualquer alteração, o useEffect
-  // dispara e salva a lista atualizada no localStorage.
+  // 1. REQUISITO: Buscar as tarefas do servidor ao carregar a aplicação (GET)
   useEffect(() => {
-    localStorage.setItem('minhas-tarefas', JSON.stringify(tarefas));
-  }, [tarefas]);
-
-  // Função para adicionar uma nova tarefa (Requisito 1)
-  const adicionarTarefa = (texto) => {
-    const novaTarefa = {
-      id: Date.now(), // Gera um ID único baseado na data
-      texto: texto,
-      concluida: false
-    };
-    // Atualiza de forma IMUTÁVEL
-    setTarefas([...tarefas, novaTarefa]); 
-  };
-
-  // Função para marcar/desmarcar como concluída (Requisito 2)
-  const alternarStatus = (id) => {
-    const tarefasAtualizadas = tarefas.map(tarefa => {
-      if (tarefa.id === id) {
-        return { ...tarefa, concluida: !tarefa.concluida }; // Imutabilidade aqui também
+    const carregarTarefas = async () => {
+      try {
+        const resposta = await fetch(API_URL);
+        if (!resposta.ok) throw new Error('Erro na requisição');
+        
+        const dados = await resposta.json();
+        setTarefas(dados); // Armazena a lista vinda da API no estado global
+      } catch (erro) {
+        console.error("Não foi possível carregar as tarefas da API:", erro);
       }
-      return tarefa;
-    });
-    setTarefas(tarefasAtualizadas);
+    };
+
+    carregarTarefas();
+  }, []);
+
+  // 2. REQUISITO: Enviar uma nova tarefa para a API (POST)
+  const adicionarTarefa = async (nome) => {
+    try {
+      const payload = { task: nome };
+
+      const resposta = await fetch(API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (resposta.ok) {
+        const novaTarefaCriada = await resposta.json();
+        
+        // Atualização imutável: adiciona o item retornado pela API na lista local
+        setTarefas([...tarefas, novaTarefaCriada]);
+      }
+    } catch (erro) {
+      console.error("Erro ao salvar a tarefa na API:", erro);
+    }
   };
 
-  // O Provider "distribui" o estado e as funções para quem precisar acessar
+  // 3. REQUISITO: Atualizar o status da tarefa na API (PATCH)
+  const alternarStatus = async (id) => {
+    
+    const tarefaAlvo = tarefas.find(t => t.id === id);
+    if (!tarefaAlvo) return;
+
+    const novoStatus = !tarefaAlvo.done;
+
+    try {
+      const resposta = await fetch(`${API_URL}/${id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ concluida: novoStatus })
+      });
+
+      if (resposta.ok) {
+        // Se a API alterou com sucesso, atualizamos o nosso estado do React de forma imutável
+        const tarefasAtualizadas = tarefas.map(tarefa => {
+          if (tarefa.id === id) {
+            return { ...tarefa, done: novoStatus };
+          }
+          return tarefa;
+        });
+        setTarefas(tarefasAtualizadas);
+      }
+    } catch (erro) {
+      console.error("Erro ao atualizar o status na API:", erro);
+    }
+  };
+
   return (
     <TarefasContext.Provider value={{ tarefas, adicionarTarefa, alternarStatus }}>
       {children}
